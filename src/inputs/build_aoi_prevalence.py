@@ -9,8 +9,9 @@ TWO PREVALENCE SOURCES (choose with --source):
          data/urban-mental-health/raw/cdc_places/prevalence_rate_usa_2021.shp
          (fields include GEOID + DEPRESS = crude % prevalence, 2021). Offline.
   api    US Census cartographic tracts (cb_2024, per project convention — see
-         docs/data_boundaries.md) + CDC PLACES 2024 release pulled live from
-         Socrata (dataset cwsq-ngmh, measure DEPRESSION). Needs internet.
+         docs/data_boundaries.md) + the current CDC PLACES release pulled live
+         from Socrata (mutable dataset cwsq-ngmh, measure DEPRESSION). Record
+         the retrieval date and archive the response. Needs internet.
 
 In both cases DEPRESS/Data_Value (a percent) becomes `risk_rate` (a 0-1 ratio),
 and outputs are projected to EPSG:26910 (meters) — the filenames run_model.py
@@ -56,6 +57,8 @@ SF_COUNTYFP = "075"                # county-only code (TIGER field COUNTYFP)
 
 # --- api route sources (cartographic boundary files; see docs/data_boundaries.md) ---
 TRACTS_URL = "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_06_tract_500k.zip"
+# Stable Socrata asset ID, but CDC updates the release served by this endpoint.
+# It is not the fixed 2021 GIS-friendly source archived under raw/cdc_places/.
 PLACES_URL = "https://chronicdata.cdc.gov/resource/cwsq-ngmh.json"
 DEPRESSION = "DEPRESSION"
 

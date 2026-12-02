@@ -119,6 +119,26 @@ https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-bo
 
 ## SF AOI provenance + water tracts (verified 2026-07)
 
+### CDC PLACES depression-prevalence provenance
+
+The depression prevalence used in the reported analysis comes from the fixed
+[CDC PLACES: Census Tract Data (GIS Friendly Format), 2021 release
+(`mb5y-ytti`)](https://data.cdc.gov/500-Cities-Places/PLACES-Census-Tract-Data-GIS-Friendly-Format-2021-/mb5y-ytti/about_data).
+The repository's archived local copy is
+`data/urban-mental-health/raw/cdc_places/prevalence_rate_usa_2021.shp`; its
+`DEPRESS` crude-prevalence percentage is converted to the model's 0–1
+`risk_rate`. CDC describes the 2021 tract estimates as model-based estimates
+using BRFSS 2018 or 2019 data, 2010 Census population estimates, and ACS
+2014–2018 or 2015–2019 estimates, depending on the measure.
+
+`build_aoi_prevalence.py --source api` is a separate, optional route. It queries
+the [live CDC PLACES census-tract API asset
+`cwsq-ngmh`](https://data.cdc.gov/500-Cities-Places/PLACES-Local-Data-for-Better-Health-Census-Tract-D/cwsq-ngmh/about_data)
+for `DEPRESSION`. CDC retains this asset identifier while updating its release,
+so it must not be cited as a permanently fixed 2024 dataset. Any API-based run
+must record the retrieval date and archive the response. The live endpoint is
+not the source of the checked-in 2021 shapefile.
+
 The live SF `aoi.gpkg` was built from the **cartographic `cb_2024_06_tract_500k`**
 tracts (the `build_aoi_prevalence.py --source api` path): **244 tracts, 2020
 vintage, EPSG:26910**. The *local* shapefile

@@ -263,8 +263,9 @@ python src/urban_mental_health/summarize_results.py
 
 Input builders (`src/inputs/`): `build_aoi_prevalence.py` builds the SF tract AOI
 and a `risk_rate` field — by default from the local CDC shapefile in
-`raw/cdc_places/` (2021), or `--source api` for live Census TIGER + CDC PLACES
-2024; `fetch_population.py` uses the WorldPop US 100 m raster (local file in
+`raw/cdc_places/` (the fixed 2021 PLACES release), or `--source api` for live
+Census boundaries plus the current release served by the CDC PLACES API;
+`fetch_population.py` uses the WorldPop US 100 m raster (local file in
 `_worldpop/` or download), clips to the AOI, and reprojects to meters;
 `estimate_health_cost.py` writes the cost per case to `health_cost_rate.txt` —
 default **societal** (~$21,280, pooled across Greenberg 2018 & 2019, with a `health_cost_components.csv`
@@ -276,7 +277,16 @@ Data sources:
 
 - **Greenness (NDVI):** Landsat via [Google Earth Engine](https://developers.google.com/earth-engine/datasets) (default) or [Copernicus NDVI 300 m / Sentinel-2 via CDSE](https://land.copernicus.eu/).
 - **AOI / boundaries:** US Census **cartographic** boundary files (`cb_*_500k`) — tracts, counties, metros/CBSAs. Project convention (generalized, shoreline-clipped); see [`docs/data_boundaries.md`](docs/data_boundaries.md).
-- **Depression prevalence:** [CDC PLACES, census-tract 2024 release](https://data.cdc.gov/500-Cities-Places/) (dataset `cwsq-ngmh`, measure `DEPRESSION`).
+- **Depression prevalence used in the reported analysis:** [CDC PLACES: Census
+  Tract Data (GIS Friendly Format), 2021 release
+  (`mb5y-ytti`)](https://data.cdc.gov/500-Cities-Places/PLACES-Census-Tract-Data-GIS-Friendly-Format-2021-/mb5y-ytti/about_data),
+  measure `DEPRESSION`. The archived local copy is
+  `raw/cdc_places/prevalence_rate_usa_2021.shp`.
+- **Optional live prevalence source:** [CDC PLACES census-tract API asset
+  (`cwsq-ngmh`)](https://data.cdc.gov/500-Cities-Places/PLACES-Local-Data-for-Better-Health-Census-Tract-D/cwsq-ngmh/about_data),
+  filtered to measure `DEPRESSION`. CDC reuses this asset identifier for newer
+  releases, so an API run must record its retrieval date and preserve the
+  downloaded response; it is not the source of the archived 2021 shapefile.
 - **Population:** [WorldPop "Global 2015–2030" (Global2), R2025A, listing id=135](https://hub.worldpop.org/geodata/listing?id=135) — constrained US 100 m population, per year 2015–2030 (default 2024). License: CC BY 4.0 — cite WorldPop.
 - **Effect size:** Liu et al. (2023), *Environmental Research* 231:116303, [DOI 10.1016/j.envres.2023.116303](https://doi.org/10.1016/j.envres.2023.116303).
 
@@ -289,7 +299,10 @@ pipeline.
 
 - **`cdc_places/`** — CDC PLACES depression prevalence shapefile
   (`prevalence_rate_usa_2021.shp`), the source for the model's `risk_rate`.
-  From [CDC PLACES](https://www.cdc.gov/places/).
+  Derived from [CDC PLACES: Census Tract Data (GIS Friendly Format), 2021
+  release (`mb5y-ytti`)](https://data.cdc.gov/500-Cities-Places/PLACES-Census-Tract-Data-GIS-Friendly-Format-2021-/mb5y-ytti/about_data).
+  See [`docs/data_boundaries.md`](docs/data_boundaries.md) for vintage and
+  source-input details.
 - **`meps/`** — Medical Expenditure Panel Survey (MEPS-HC) medical-conditions
   files, the source for `health_cost_rate` (societal cost per depression case).
   From the [MEPS-HC Data Tools portal](https://meps.ahrq.gov).
